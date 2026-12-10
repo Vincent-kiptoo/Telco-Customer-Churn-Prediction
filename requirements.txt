@@ -6,3 +6,5 @@ seaborn
 joblib
 jupyter
 ipykernel
+fastapi
+uvicorn[standard]
