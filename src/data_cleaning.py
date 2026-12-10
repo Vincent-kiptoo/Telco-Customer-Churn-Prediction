@@ -42,4 +42,5 @@ def process_clean_data(df: pd.DataFrame | None = None) -> pd.DataFrame:
     df = colum_consistencies(df)
     df = fix_totalcharges_feature(df)
     df = encode_target_variable(df)
+    df = df.drop(columns = ["customerid"])
     return df
