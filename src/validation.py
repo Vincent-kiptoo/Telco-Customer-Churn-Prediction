@@ -56,7 +56,7 @@ def feature_matrix(df_full_train: pd.DataFrame, df_train: pd.DataFrame, df_val: 
     target_col = "churn"
     for X in [X_train, X_val, X_test]:
         assert target_col not in X.columns
-    print("Target variable (churn) has been removed from the feature matrix")
+
 
     return X_full_train, X_train, X_val, X_test
 
