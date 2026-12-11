@@ -7,6 +7,7 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.config import categorical_features
@@ -45,6 +46,7 @@ app = FastAPI(
     description="Churn propensity and human-reviewed retention decision support.",
     version="1.2.0",
 )
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
 class CustomerData(BaseModel):
