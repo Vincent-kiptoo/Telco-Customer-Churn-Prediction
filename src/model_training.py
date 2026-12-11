@@ -20,7 +20,7 @@ def build_model(C: float = 1.0) -> Pipeline:
 
     model = Pipeline(steps=[
         ("preprocessor", build_preprocessor()),
-        ("classifier", LogisticRegression(C=C, max_iter=1000))
+        ("classifier", LogisticRegression(alpha=1 / C, max_iter=1000))
     ])
 
     return model
