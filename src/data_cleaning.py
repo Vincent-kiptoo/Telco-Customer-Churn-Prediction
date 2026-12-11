@@ -29,7 +29,12 @@ def fix_totalcharges_feature(df: pd.DataFrame) -> pd.DataFrame:
 
 def encode_target_variable(df: pd.DataFrame) -> pd.DataFrame:
     """Encode yes/no churn labels as integers 1/0."""
-    df["churn"] = (df["churn"] == "yes").astype(int)
+    labels = df["churn"].astype("string").str.strip().str.lower()
+    encoded = labels.map({"yes": 1, "no": 0})
+    if encoded.isna().any():
+        unexpected = labels[encoded.isna()].unique().tolist()
+        raise ValueError(f"Unexpected churn labels: {unexpected}")
+    df["churn"] = encoded.astype(int)
     return df
 
 
