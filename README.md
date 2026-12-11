@@ -37,7 +37,7 @@ The configured numerical features are `tenure`, `monthlycharges`, and `totalchar
 
 ## Setup
 
-Use Python 3.10 or newer. The `alpha` argument used by this project’s Logistic Regression estimator requires scikit-learn 1.10 or newer.
+Use Python 3.12 or newer. The dependency versions in `requirements.txt` are pinned, and the `alpha` argument used by this project’s Logistic Regression estimator requires scikit-learn 1.10 or newer.
 
 ```bash
 python -m venv .venv

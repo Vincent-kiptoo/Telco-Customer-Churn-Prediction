@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+# Keep pytest focused on the repository's test suite.
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+# Show extra details for skipped, expected-failure, and failing tests.
+addopts = "-ra"
