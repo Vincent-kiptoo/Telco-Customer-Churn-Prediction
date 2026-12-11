@@ -6,5 +6,6 @@ seaborn
 joblib
 jupyter
 ipykernel
+pytest
 fastapi
 uvicorn[standard]

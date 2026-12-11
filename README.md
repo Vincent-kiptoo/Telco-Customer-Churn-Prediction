@@ -134,4 +134,8 @@ Open the notebooks from the repository root with:
 jupyter lab
 ```
 
-The files under `tests/` are currently empty, so the repository does not yet have automated test cases to run.
+Run the automated data-cleaning, preprocessing, and data-splitting tests from the repository root with:
+
+```bash
+python -m pytest
+```

@@ -1,6 +1,7 @@
 """Basic data cleaning for downstream analysis."""
 
 import pandas as pd
+from pandas.api.types import is_string_dtype
 
 from src.data_ingestion import download_data_from_github_repo
 
@@ -13,10 +14,17 @@ def load_data() -> pd.DataFrame:
 def colum_consistencies(df: pd.DataFrame) -> pd.DataFrame:
     """Normalize column names and whitespace in categorical values."""
     df.columns = df.columns.str.lower().str.replace(" ", "_")
-    categorical_features = list(df.dtypes[df.dtypes == "object"].index)
+    categorical_features = [
+        column for column in df.columns if is_string_dtype(df[column].dtype)
+    ]
 
     for cat_col in categorical_features:
-        df[cat_col] = df[cat_col].str.lower().str.replace(" ", "_")
+        df[cat_col] = (
+            df[cat_col]
+            .str.strip()
+            .str.lower()
+            .str.replace(r"\s+", "_", regex=True)
+        )
     return df
 
 
