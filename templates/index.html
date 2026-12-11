@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Telco Churn | Retention Intelligence</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#19283d;background:#f4f7fb;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}header{padding:30px max(24px,calc((100% - 1160px)/2));background:linear-gradient(115deg,#102a43,#174d68);color:white}
+    .brand{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#a9d9e6}h1{font-size:clamp(26px,4vw,38px);margin:10px 0 7px;letter-spacing:-.035em}header p{margin:0;color:#d5e5ed}.shell{max-width:1160px;margin:28px auto;padding:0 20px 45px}
+    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:24px 2px 14px}.section-heading h2{margin:0;font-size:20px;letter-spacing:-.02em}.section-heading p{margin:5px 0 0;color:#6b7a90;font-size:13px}
+    .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}.card,.panel{background:#fff;border:1px solid #e5ebf2;border-radius:14px;box-shadow:0 5px 22px #17324d08}.card{padding:18px}.card-label{font-size:12px;color:#63748a;font-weight:650}.metric{font-size:27px;font-weight:780;letter-spacing:-.04em;margin-top:8px;color:#183f59}.metric-status{font-size:11px;color:#8492a4;margin-top:4px}.note{font-size:12px;color:#68788d;line-height:1.55;margin:13px 2px 0}
+    .panel{padding:24px;margin-top:18px}.form-section+.form-section{border-top:1px solid #edf1f5;margin-top:25px;padding-top:23px}.form-section h3{font-size:15px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:12px;color:#53657a;font-weight:650}.field input,.field select{width:100%;height:43px;border:1px solid #d8e0e9;border-radius:8px;padding:0 11px;background:white;color:#25364b;font:inherit;font-size:13px}.field input:focus,.field select:focus{outline:3px solid #bde8f2;border-color:#25819a}.submit{display:flex;align-items:center;gap:14px;margin-top:22px}.button{border:0;border-radius:9px;background:#087f8c;color:white;padding:13px 20px;font:inherit;font-size:14px;font-weight:720;cursor:pointer}.button:hover{background:#066c78}.button:disabled{opacity:.65;cursor:wait}.hint{font-size:12px;color:#78879a}
+    #error{color:#b42318;background:#fff2f0;border-radius:8px;padding:12px;margin:15px 0 0;font-size:13px}#error:empty{display:none}.result{display:none}.result.visible{display:block}.result-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.result h2{margin:0 0 6px;font-size:20px}.result-sub{margin:0;color:#6b7a90;font-size:13px}.badge{border-radius:99px;padding:7px 11px;font-size:12px;font-weight:750}.badge.high{color:#a52e29;background:#fff0ee}.badge.low{color:#146b45;background:#e8f7ef}.prob-row{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 9px}.probability{font-size:32px;font-weight:800;letter-spacing:-.04em}.prob-caption{font-size:12px;color:#74849a}.track{height:11px;background:#e8edf3;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:#d74942;border-radius:inherit;transition:width .35s}.fill.safe{background:#1b9a65}.recommendation{margin-top:22px;padding:17px;border-radius:10px;background:#fff7f4;border-left:4px solid #df6b50}.recommendation.safe{background:#eff9f3;border-color:#35a975}.recommendation h3{font-size:15px;margin:0 0 10px}.recommendation ul{padding-left:19px;margin:0;color:#43546a;font-size:13px;line-height:1.8}.disclaimer{font-size:12px;color:#68788d;line-height:1.6;margin:13px 0 0}.empty{color:#6b7a90;font-size:13px}.footer{text-align:center;color:#8794a5;font-size:11px;margin-top:28px}
+    @media(max-width:850px){.cards{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){header{padding:25px 20px}.shell{padding:0 13px 30px;margin-top:19px}.cards{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:14px}.metric{font-size:24px}.panel{padding:17px}.grid{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column}.submit{align-items:stretch;flex-direction:column}.button{width:100%}.result-top{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header><div class="brand">Retention intelligence</div><h1>Customer churn dashboard</h1><p>Understand churn propensity and guide thoughtful, human-reviewed follow-up.</p></header>
+  <main class="shell">
+    <section aria-labelledby="performance-title">
+      <div class="section-heading"><div><h2 id="performance-title">Model performance</h2><p id="model-meta">Loading held-out evaluation results…</p></div></div>
+      <div class="cards" id="metrics" aria-live="polite"><div class="card empty">Loading model metrics…</div></div>
+      <p class="note">These metrics summarize performance across the held-out test set. They describe overall model quality and are separate from the churn probability predicted for an individual customer.</p>
+    </section>
+
+    <section aria-labelledby="customer-title">
+      <div class="section-heading"><div><h2 id="customer-title">Customer assessment</h2><p>Enter the customer's current profile and services.</p></div></div>
+      <form id="prediction-form" class="panel">
+        <div class="form-section"><h3>Customer information</h3><div class="grid">
+          <div class="field"><label for="gender">Gender</label><select id="gender" name="gender"><option>Female</option><option>Male</option></select></div>
+          <div class="field"><label for="seniorcitizen">Senior citizen</label><select id="seniorcitizen" name="seniorcitizen"><option value="0">No</option><option value="1">Yes</option></select></div>
+          <div class="field"><label for="partner">Partner</label><select id="partner" name="partner"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label for="dependents">Dependents</label><select id="dependents" name="dependents"><option>No</option><option>Yes</option></select></div>
+          <div class="field"><label for="tenure">Tenure (months)</label><input id="tenure" type="number" name="tenure" min="0" step="1" required value="12"></div>
+        </div></div>
+        <div class="form-section"><h3>Services</h3><div class="grid">
+          <div class="field"><label for="phoneservice">Phone service</label><select id="phoneservice" name="phoneservice"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label for="multiplelines">Multiple lines</label><select id="multiplelines" name="multiplelines"><option>No</option><option>Yes</option><option>No phone service</option></select></div>
+          <div class="field"><label for="internetservice">Internet service</label><select id="internetservice" name="internetservice"><option>DSL</option><option>Fiber optic</option><option>No</option></select></div>
+          <div class="field"><label for="onlinesecurity">Online security</label><select id="onlinesecurity" name="onlinesecurity"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+          <div class="field"><label for="onlinebackup">Online backup</label><select id="onlinebackup" name="onlinebackup"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+          <div class="field"><label for="deviceprotection">Device protection</label><select id="deviceprotection" name="deviceprotection"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+          <div class="field"><label for="techsupport">Tech support</label><select id="techsupport" name="techsupport"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+          <div class="field"><label for="streamingtv">Streaming TV</label><select id="streamingtv" name="streamingtv"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+          <div class="field"><label for="streamingmovies">Streaming movies</label><select id="streamingmovies" name="streamingmovies"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+        </div></div>
+        <div class="form-section"><h3>Billing information</h3><div class="grid">
+          <div class="field"><label for="contract">Contract</label><select id="contract" name="contract"><option>Month-to-month</option><option>One year</option><option>Two year</option></select></div>
+          <div class="field"><label for="paperlessbilling">Paperless billing</label><select id="paperlessbilling" name="paperlessbilling"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label for="paymentmethod">Payment method</label><select id="paymentmethod" name="paymentmethod"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></div>
+          <div class="field"><label for="monthlycharges">Monthly charges</label><input id="monthlycharges" type="number" name="monthlycharges" min="0" step="0.01" required value="70.35"></div>
+          <div class="field"><label for="totalcharges">Total charges</label><input id="totalcharges" type="number" name="totalcharges" min="0" step="0.01" required value="845.5"></div>
+        </div></div>
+        <div class="submit"><button class="button" id="predict-button" type="submit">Assess churn risk</button><span class="hint">No messages or offers are sent by this dashboard.</span></div>
+        <p id="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="result" class="panel result" aria-live="polite" aria-labelledby="result-title">
+      <div class="result-top"><div><h2 id="result-title">Prediction result</h2><p class="result-sub">Estimated churn propensity from the submitted customer profile.</p></div><span id="risk-badge" class="badge">Risk</span></div>
+      <div class="prob-row"><span class="probability" id="probability">0%</span><span class="prob-caption">Churn probability</span></div>
+      <div class="track" role="meter" aria-label="Churn probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="probability-fill"></div></div>
+      <p id="classification" class="result-sub"></p>
+      <div id="recommendation" class="recommendation"><h3 id="recommendation-title"></h3><ul id="actions"></ul></div>
+      <p class="disclaimer" id="disclaimer"></p>
+    </section>
+    <div class="footer">Decision support for customer care teams · Review recommendations with customer context and consent.</div>
+  </main>
+<script>
+  const form = document.getElementById('prediction-form');
+  const button = document.getElementById('predict-button');
+  const errorBox = document.getElementById('error');
+  const result = document.getElementById('result');
+  const metricsHost = document.getElementById('metrics');
+  const metricLabels = [['accuracy','Accuracy'],['precision','Precision'],['recall','Recall'],['f1_score','F1 score'],['roc_auc','ROC-AUC']];
+
+  async function loadModelInfo() {
+    try {
+      const response = await fetch('/model-info');
+      if (!response.ok) throw new Error('Model performance information is unavailable.');
+      const info = await response.json();
+      const values = info.evaluation;
+      metricsHost.replaceChildren(...metricLabels.map(([key,label]) => {
+        const card = document.createElement('article'); card.className = 'card';
+        const title = document.createElement('div'); title.className = 'card-label'; title.textContent = label;
+        const value = document.createElement('div'); value.className = 'metric'; value.textContent = `${(values[key]*100).toFixed(1)}%`;
+        const caption = document.createElement('div'); caption.className = 'metric-status'; caption.textContent = 'Held-out test set';
+        card.append(title,value,caption); return card;
+      }));
+      document.getElementById('model-meta').textContent = `Model ${info.model_version} · ${info.evaluation_sample_count.toLocaleString()} held-out customers · threshold ${(info.decision_threshold*100).toFixed(0)}%`;
+    } catch (error) {
+      metricsHost.textContent = error.message;
+      document.getElementById('model-meta').textContent = 'Unable to load model evaluation';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    button.disabled = true; button.textContent = 'Assessing…'; errorBox.textContent = '';
+    const data = Object.fromEntries(new FormData(form).entries());
+    for (const key of ['seniorcitizen','tenure','monthlycharges','totalcharges']) data[key] = Number(data[key]);
+    try {
+      const response = await fetch('/predict', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const payload = await response.json();
+      if (!response.ok) {
+        const detail = Array.isArray(payload.detail) ? payload.detail.map(item => item.msg).join('; ') : payload.detail;
+        throw new Error(detail || 'Prediction request failed. Check the customer information and try again.');
+      }
+      const percent = payload.churn_probability * 100;
+      const isHigh = payload.prediction === 1;
+      document.getElementById('probability').textContent = `${percent.toFixed(1)}%`;
+      const fill = document.getElementById('probability-fill'); fill.style.width = `${percent}%`; fill.className = `fill ${isHigh ? '' : 'safe'}`;
+      const meter = document.querySelector('[role="meter"]'); meter.setAttribute('aria-valuenow', percent.toFixed(1));
+      document.getElementById('classification').textContent = `Classification: ${payload.churn_label} · Decision threshold ${(payload.decision_threshold*100).toFixed(0)}%`;
+      const badge = document.getElementById('risk-badge'); badge.textContent = `${payload.risk_classification} churn risk`; badge.className = `badge ${isHigh ? 'high' : 'low'}`;
+      const recommendation = document.getElementById('recommendation'); recommendation.className = `recommendation ${isHigh ? '' : 'safe'}`;
+      document.getElementById('recommendation-title').textContent = payload.recommended_retention_action;
+      const actions = document.getElementById('actions'); actions.replaceChildren(...payload.suggested_actions.map(text => {const li=document.createElement('li');li.textContent=text;return li;}));
+      document.getElementById('disclaimer').textContent = payload.marketing_notice;
+      result.classList.add('visible'); result.scrollIntoView({behavior:'smooth',block:'nearest'});
+    } catch (error) { errorBox.textContent = error.message || 'Unable to complete prediction. Please try again.'; }
+    finally { button.disabled = false; button.textContent = 'Assess churn risk'; }
+  });
+  loadModelInfo();
+</script>
+</body>
+</html>

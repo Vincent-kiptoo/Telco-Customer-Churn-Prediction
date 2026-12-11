@@ -1,0 +1,15 @@
+{
+  "model_version": "1.2",
+  "model_sha256": "1e4828170906421a96913f934aeb0ffea7eeb630aae68749132f47b472192e08",
+  "evaluation": {
+    "accuracy": 0.8119233498935415,
+    "precision": 0.6269113149847095,
+    "recall": 0.5890804597701149,
+    "f1_score": 0.6074074074074074,
+    "roc_auc": 0.8584167506256297
+  },
+  "evaluation_sample_count": 1409,
+  "decision_threshold": 0.5,
+  "evaluated_at": "2026-12-11T20:32:58.880703+00:00",
+  "evaluation_split": "held_out_test"
+}

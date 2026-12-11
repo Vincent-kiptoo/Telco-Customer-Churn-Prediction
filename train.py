@@ -9,7 +9,7 @@ from src.validation import process_train_val_test_split
 from src.cross_validation import cross_validate_model
 from src.model_training import train_model
 from src.model_evaluation import evaluate_model
-from src.model_persistence import save_model
+from src.model_persistence import save_model, save_model_metrics
 
 
 def main():
@@ -61,9 +61,15 @@ def main():
         print(value)
 
     # Save the complete fitted pipeline
-    save_model(final_model, "artifacts/churn_prediction_pipeline.joblib")
+    model_path = "artifacts/churn_prediction_pipeline.joblib"
+    save_model(final_model, model_path)
+    save_model_metrics(
+        metrics,
+        model_path=model_path,
+        sample_count=len(y_test),
+    )
 
-    print("\nModel saved successfully.")
+    print("\nModel and held-out evaluation metrics saved successfully.")
 
 
 if __name__ == "__main__":

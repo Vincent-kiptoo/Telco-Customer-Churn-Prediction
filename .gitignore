@@ -26,6 +26,8 @@ data/processed/*
 # Model artifacts
 artifacts/*
 !artifacts/.gitkeep
+!artifacts/model_metrics.json
+!artifacts/churn_prediction_pipeline.joblib
 *.pkl
 *.pickle
 *.joblib
