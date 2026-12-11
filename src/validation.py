@@ -14,7 +14,7 @@ def load_data() -> pd.DataFrame:
     "Loads the cleaned data"
     return process_clean_data()
 
-def train_val_test_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def train_val_test_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     "Splits the data in two ways. First 80, 20 then we split the 80 split into 60 20"
 
     df_full_train, df_test = train_test_split(df, test_size=0.2, random_state = 1)
@@ -60,7 +60,18 @@ def feature_matrix(df_full_train: pd.DataFrame, df_train: pd.DataFrame, df_val: 
 
     return X_full_train, X_train, X_val, X_test
 
-def process_train_val_test_split(df: pd.DataFrame | None = None):
+def process_train_val_test_split(
+    df: pd.DataFrame | None = None,
+) -> tuple[
+    pd.DataFrame,
+    pd.DataFrame,
+    pd.DataFrame,
+    pd.DataFrame,
+    pd.DataFrame,
+    np.ndarray,
+    np.ndarray,
+    np.ndarray,
+]:
     "Centralizes separation of data into train validation, test sets"
     if df is None:
         df = load_data()
