@@ -22,6 +22,7 @@ COPY --chown=app:app predict.py ./predict.py
 COPY --chown=app:app src/ ./src/
 COPY --chown=app:app artifacts/churn_prediction_pipeline.joblib artifacts/model_metrics.json ./artifacts/
 COPY --chown=app:app templates/ ./templates/
+COPY --chown=app:app static/ ./static/
 
 USER app
 
