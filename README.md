@@ -1,118 +1,343 @@
 # Telco Customer Churn Prediction
 
-This project trains a binary classifier to estimate whether a telecommunications customer will churn. It includes a data cleaning and training workflow, exploratory notebooks, a saved scikit-learn pipeline, and a FastAPI service for predictions.
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-Logistic%20Regression-F7931E?logo=scikitlearn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)
+![Render](https://img.shields.io/badge/Deployed%20on-Render-46E3B7?logo=render&logoColor=white)
 
-The FastAPI service also provides a responsive retention dashboard. It displays held-out model performance and lets a customer care user submit a profile for churn propensity scoring and human-reviewed retention suggestions. It does not send communications or determine whether an offer will work.
+An end-to-end machine learning application that predicts the likelihood of telecom customer churn using Logistic Regression. The application combines a reusable scikit-learn pipeline, a FastAPI backend, Docker containerisation, and an interactive web dashboard.
 
-## Project contents
+**Live Demo:** https://telco-churn-api-vwfk.onrender.com/
 
-This repository keeps the data workflow, model, API, browser dashboard, tests, and deployment files separate so each has a clear role.
+**API Documentation:** https://telco-churn-api-vwfk.onrender.com/docs
 
-| File | Purpose |
+> **Note:** The application is hosted on Render's free tier. The service may sleep after a period of inactivity. The first request after inactivity can take approximately a minute while the application starts.
+>
+> This project uses a public sample dataset and is intended for educational and demonstration purposes. Do not enter real or personally identifiable customer information.
+
+---
+
+## Table of Contents
+
+1. [Project Background and Learning Motivation](#1-project-background-and-learning-motivation)
+2. [Problem Description](#2-problem-description)
+3. [Dataset and Exploratory Data Analysis](#3-dataset-and-exploratory-data-analysis)
+4. [Machine Learning Workflow](#4-machine-learning-workflow)
+5. [Model Performance](#5-model-performance)
+6. [Application Architecture](#6-application-architecture)
+7. [Running the Project Locally](#7-running-the-project-locally)
+8. [API Reference](#8-api-reference)
+9. [Docker and Cloud Deployment](#9-docker-and-cloud-deployment)
+10. [Project Structure](#10-project-structure)
+11. [Engineering Decisions](#11-engineering-decisions)
+12. [Limitations and Responsible Use](#12-limitations-and-responsible-use)
+13. [Future Improvements](#13-future-improvements)
+14. [Author](#author)
+
+---
+
+## 1. Project Background and Learning Motivation
+
+This project was inspired by the [DataTalks.Club Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp), which I am using as part of a deliberate effort to revisit machine learning and strengthen my understanding of its foundations.
+
+I wanted to approach machine learning differently: not simply learning how to use libraries, train models, or reproduce notebook examples, but developing a deeper understanding of the reasoning and engineering principles behind each stage of the process.
+
+The objective is to move beyond experimentation and understand how machine learning systems are developed, evaluated, packaged, deployed, and maintained as real software applications.
+
+Through this project, I focused on:
+
+- Understanding the problem and data before selecting an algorithm.
+- Developing a structured and reproducible machine learning workflow.
+- Understanding model evaluation metrics and their practical implications.
+- Organising code into reusable and maintainable Python modules.
+- Separating model training from model serving.
+- Building a REST API to expose machine learning predictions.
+- Developing an interactive interface for users to interact with the model.
+- Containerising the application using Docker.
+- Deploying the application to a publicly accessible cloud environment.
+
+The broader objective is to develop the engineering discipline required to turn machine learning ideas into functional, deployable, and maintainable intelligent applications.
+
+This project is one step in that journey.
+
+## 2. Problem Description
+
+Customer churn occurs when a customer stops using a company's products or services.
+
+For telecommunications companies, retaining existing customers is an important business objective. However, retention teams have limited resources and need to identify customers who are more likely to leave so that they can prioritise appropriate retention efforts.
+
+This project approaches the problem as a **binary classification task**.
+
+Given a customer's demographic information, subscribed services, contract details, and billing information, the model estimates the likelihood that the customer will churn.
+
+The application provides:
+
+- A churn probability between 0 and 1.
+- A binary prediction based on a decision threshold.
+- A risk classification for dashboard display.
+- Suggested retention actions to support human decision-making.
+
+The application is designed as a decision-support tool. It does not automatically contact customers or issue retention offers.
+
+## 3. Dataset and Exploratory Data Analysis
+
+The project uses the public IBM Telco Customer Churn sample dataset.
+
+Each record represents a telecom customer, with `Churn` serving as the target variable.
+
+The dataset contains information relating to:
+
+- Customer demographics.
+- Account tenure.
+- Telephone and internet services.
+- Additional subscribed services.
+- Contract type.
+- Payment method.
+- Monthly charges.
+- Total charges.
+
+### Data preparation
+
+The data preparation workflow includes:
+
+1. Loading the dataset.
+2. Normalising column names and categorical values.
+3. Converting `TotalCharges` into a numeric representation.
+4. Preparing the target variable for binary classification.
+5. Separating features from the target.
+6. Splitting the data into development and test sets.
+
+Exploratory analysis and model experimentation are documented in the notebooks directory.
+
+**Notebooks:**
+- `notebooks/01_data_exploration.ipynb`
+- `notebooks/02_model_experimentation.ipynb`
+
+## 4. Machine Learning Workflow
+
+The selected algorithm is **Logistic Regression**, implemented using scikit-learn.
+
+The training workflow is separated into reusable Python modules rather than being confined to a notebook.
+
+### Training pipeline
+
+```mermaid
+flowchart TD
+    A[Dataset] --> B[Data Ingestion]
+    B --> C[Data Cleaning]
+    C --> D[Development and Test Split]
+    D --> E[Preprocessing]
+    E --> F[Cross Validation and Model Selection]
+    F --> G[Final Model Training]
+    G --> H[Model Evaluation]
+    H --> I[Save Trained Pipeline]
+    I --> J[FastAPI Application]
+    J --> K[Dashboard and Prediction API]
+```
+
+### Main stages
+
+**1. Data splitting**
+
+The dataset is divided into a development set and a held-out test set. The test set is reserved for final evaluation.
+
+**2. Model selection**
+
+Logistic Regression is evaluated using stratified cross-validation, with regularisation strength `C` considered during model selection.
+
+**3. Preprocessing**
+
+The scikit-learn pipeline combines:
+
+- Standard scaling for numerical features.
+- One-hot encoding for categorical features.
+- Logistic Regression for classification.
+
+Keeping preprocessing inside the pipeline ensures that the transformations used during training are also applied during prediction.
+
+**4. Model persistence**
+
+The fitted pipeline is saved as:
+
+`artifacts/churn_prediction_pipeline.joblib`
+
+The API loads this trained pipeline to generate predictions without retraining the model whenever the application starts.
+
+## 5. Model Performance
+
+The following results were obtained from the held-out test dataset.
+
+| Evaluation Metric | Result |
+|---|---:|
+| Accuracy | 81.19% |
+| Precision | 62.69% |
+| Recall | 58.91% |
+| F1 Score | 60.74% |
+| ROC-AUC | 85.84% |
+| Decision Threshold | 0.50 |
+
+### Understanding the results
+
+**Accuracy — 81.19%**
+
+The proportion of all test observations classified correctly.
+
+**Precision — 62.69%**
+
+Among customers predicted to churn, approximately 62.69% actually churned.
+
+**Recall — 58.91%**
+
+The model identified approximately 58.91% of the customers who actually churned.
+
+**F1 Score — 60.74%**
+
+The harmonic mean of precision and recall, providing a combined measure of the two.
+
+**ROC-AUC — 85.84%**
+
+Measures how effectively the model distinguishes between churners and non-churners across different classification thresholds.
+
+### Interpretation
+
+Accuracy alone is insufficient for evaluating churn prediction because the target classes are imbalanced.
+
+Precision and recall provide additional insight into the model's ability to identify customers at risk of leaving.
+
+The decision threshold of 0.50 determines how the predicted probability is converted into a binary classification. Different business objectives may require a different threshold.
+
+The application also exposes model evaluation information through the `/model-info` endpoint.
+
+## 6. Application Architecture
+
+The project separates model development from model serving.
+
+The trained machine learning pipeline is loaded by a FastAPI application, which exposes prediction endpoints and serves the web dashboard.
+
+```mermaid
+flowchart LR
+    A[User] --> B[Web Dashboard]
+    B --> C[FastAPI]
+    C --> D[Input Validation]
+    D --> E[Trained ML Pipeline]
+    E --> F[Prediction]
+    F --> G[Risk Classification]
+    G --> H[Dashboard Response]
+```
+
+### Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| `.gitignore` | Excludes local environments, caches, generated files, and other machine-specific data from Git. |
-| `.dockerignore` | Keeps notebooks, tests, Git metadata, local environments, and caches out of the Docker build context while allowing the required model and metrics artifacts through. |
-| `Dockerfile` | Builds the version 1.2 API image, installs only API dependencies, copies the model, metrics, and dashboard, and runs as a non-root user. |
-| `README.md` | Project overview, data and model workflow, metrics, API and dashboard usage, Docker instructions, and deployment command examples. |
-| `requirements.txt` | Pinned dependencies for training, notebooks, exploration, and tests. |
-| `requirements-api.txt` | Pinned runtime dependencies needed by the FastAPI service and dashboard. |
-| `pyproject.toml` | Pytest discovery and reporting configuration. |
-| `train.py` | Runs the data split, five-fold Logistic Regression selection, final held-out evaluation, and saves the model with matching metrics. |
-| `predict.py` | FastAPI application: loads and validates the model and metrics, serves the homepage and health/model-info endpoints, validates customer inputs, and returns predictions and retention guidance. |
-| `templates/index.html` | Responsive browser dashboard for held-out performance, the 19-feature customer form, prediction results, and human-reviewed next steps. |
-| `src/__init__.py` | Marks `src` as the project’s importable Python package. |
-| `src/config.py` | Central dataset URL and numerical/categorical feature definitions shared by training and serving. |
-| `src/data_ingestion.py` | Retrieves and loads the telco churn CSV used by the training workflow. |
-| `src/data_cleaning.py` | Normalizes columns and values, cleans charges, encodes churn labels, and removes the customer identifier. |
-| `src/validation.py` | Creates reproducible train, validation, and held-out test partitions and separates features from the target. |
-| `src/preprocessing.py` | Builds the column transformations used by the model: scaling for numeric inputs and one-hot encoding for categorical inputs. |
-| `src/model_training.py` | Constructs and fits the Logistic Regression preprocessing/classification pipeline. |
-| `src/cross_validation.py` | Measures candidate Logistic Regression settings with stratified cross-validation. |
-| `src/model_evaluation.py` | Calculates classification metrics and the confusion matrix on the supplied evaluation split. |
-| `src/model_persistence.py` | Saves/loads the fitted pipeline and writes/validates held-out metrics bound to the model file’s SHA-256 digest. |
-| `artifacts/churn_prediction_pipeline.joblib` | Serialized fitted preprocessing and Logistic Regression pipeline loaded by the API. Only load this trusted pickle-based artifact. |
-| `artifacts/model_metrics.json` | Held-out test metrics and model metadata, including sample count, threshold, evaluation time, and model digest. |
-| `notebooks/01_data_exploration.ipynb` | Learning and exploratory analysis of churn patterns, feature relationships, and customer groups. |
-| `notebooks/02_model_experimentation.ipynb` | Records model experiments, cross-validation, selection, and evaluation learning context. |
-| `tests/__init__.py` | Marks the test directory as a Python package. |
-| `tests/test_data_cleaning.py` | Checks data normalization and churn target handling. |
-| `tests/test_preprocessing.py` | Checks preprocessing behavior and transformed feature handling. |
-| `tests/test_validation.py` | Checks dataset splitting and feature/target validation behavior. |
-| `tests/test_predict.py` | Checks homepage, health and model-info endpoints, prediction validation and responses, retention guidance, and metrics integrity. |
+| Python | Main programming language |
+| NumPy and Pandas | Data manipulation |
+| scikit-learn | Preprocessing and machine learning |
+| Joblib | Model persistence |
+| FastAPI | REST API development |
+| Pydantic | Request validation |
+| HTML | Dashboard structure |
+| CSS | Dashboard styling |
+| JavaScript | Dashboard interactions |
+| Docker | Application containerisation |
+| Render | Cloud hosting |
 
-## Data and cleaning
+## 7. Running the Project Locally
 
-The source CSV URL is defined in `src/config.py`. Training downloads the dataset at runtime, so it needs network access. The CSV is not stored in this repository.
+### Prerequisites
 
-The cleaning step lowercases column names and string values, replaces spaces in values with underscores, converts `TotalCharges` to numeric, fills invalid or missing total charges with `0`, encodes `Churn` values (`yes` → `1`, `no` → `0`), and removes `customerID`. Target labels are trimmed and normalized before encoding; unrecognized labels raise an error rather than being treated as non-churn.
+- Python environment compatible with the project dependencies.
+- Git.
+- Internet connection for downloading the dataset during training.
 
-The configured numerical features are `tenure`, `monthlycharges`, and `totalcharges`. Remaining model inputs are treated as categorical features. The preprocessing pipeline standardizes numerical values and one-hot encodes categorical values, ignoring categories not seen during fitting.
-
-## Setup
-
-Use Python 3.12 or newer. The dependency versions in `requirements.txt` are pinned, and the `alpha` argument used by this project’s Logistic Regression estimator requires scikit-learn 1.10 or newer.
+### Clone the repository
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate           # Windows: .venv\Scripts\activate
+git clone https://github.com/Vincent-kiptoo/Telco-Customer-Churn-Prediction.git
+
+cd Telco-Customer-Churn-Prediction
+```
+
+### Create a virtual environment
+
+```bash
+python -m venv env
+```
+
+Activate it on Linux:
+
+```bash
+source env/bin/activate
+```
+
+On Windows:
+
+```bash
+env\Scripts\activate
+```
+
+### Install dependencies
+
+```bash
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 ```
 
-## Train and evaluate
-
-From the repository root, run:
+### Train the model
 
 ```bash
 python train.py
 ```
 
-The workflow uses a fixed random seed (`1`) to create a 60% training, 20% validation, and 20% test split. The script tunes against the complete 80% development split using five-fold stratified cross-validation, comparing Logistic Regression `C` values of `0.01`, `0.1`, `1.0`, and `10.0` by mean ROC-AUC. It then fits the best setting on the full 80% development split and evaluates once on the held-out test split. The individual 60% and 20% training/validation partitions are prepared by the split module but are not used by `train.py` for model selection.
+This executes the training workflow and saves the trained pipeline under the `artifacts/` directory.
 
-The model code converts each `C` setting to the equivalent `alpha = 1 / C` parameter expected by recent scikit-learn versions.
+A trained pipeline is already included in the repository, so retraining is not necessary just to run the application.
 
-The script reports fold ROC-AUC scores, their mean and standard deviation for each setting, and test accuracy, precision, recall, F1, ROC-AUC, and the confusion matrix. It writes the fitted pipeline to:
-
-```text
-artifacts/churn_prediction_pipeline.joblib
-```
-
-One recorded run on the configured dataset selected `C=1.0` (mean cross-validation ROC-AUC `0.8420`) and produced these held-out test metrics:
-
-| Metric | Result |
-|---|---:|
-| Accuracy | 0.8119 |
-| Precision | 0.6269 |
-| Recall | 0.5891 |
-| F1 | 0.6074 |
-| ROC-AUC | 0.8584 |
-
-The confusion matrix, with actual classes as rows (`0`, `1`) and predicted classes as columns (`0`, `1`), was `[[939, 122], [143, 205]]`. Results can vary with dataset or dependency changes.
-
-The repository includes a fitted pipeline so the API can run without training first. Retraining replaces that artifact. It is a pickle-based file: only load an artifact from a trusted source, and use a compatible scikit-learn version.
-
-## Run the prediction API
-
-Start the service from the repository root:
+### Start the API
 
 ```bash
 uvicorn predict:app --host 127.0.0.1 --port 8000
 ```
 
-The service loads `artifacts/churn_prediction_pipeline.joblib` when `predict.py` is imported. The interactive API documentation is at <http://127.0.0.1:8000/docs>.
-The dashboard is available at <http://127.0.0.1:8000/>.
+Open the following addresses:
 
-Check that the service is running:
+| Resource | URL |
+|---|---|
+| Dashboard | http://127.0.0.1:8000/ |
+| API documentation | http://127.0.0.1:8000/docs |
+| Health check | http://127.0.0.1:8000/ping |
+| Model information | http://127.0.0.1:8000/model-info |
+
+### Run tests
 
 ```bash
-curl http://127.0.0.1:8000/ping
+python -m pip install pytest
+
+python -m pytest
 ```
 
-Send all 19 customer features to `POST /predict`:
+## 8. API Reference
+
+The FastAPI application exposes the following endpoints.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Serves the web dashboard |
+| GET | `/ping` | Application health check |
+| GET | `/model-info` | Returns model information and evaluation metrics |
+| POST | `/predict` | Generates a churn prediction |
+| GET | `/docs` | Interactive API documentation |
+
+### Prediction request
+
+The `/predict` endpoint accepts customer information as JSON.
+
+Example:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/predict \
-  -H 'Content-Type: application/json' \
+curl -X POST https://telco-churn-api-vwfk.onrender.com/predict \
+  -H "Content-Type: application/json" \
   -d '{
     "gender": "Female",
     "seniorcitizen": 0,
@@ -136,76 +361,190 @@ curl -X POST http://127.0.0.1:8000/predict \
   }'
 ```
 
-The API trims and normalizes categorical strings to lowercase with spaces replaced by underscores, matching training-time normalization. The response has a `churn_probability` between `0` and `1`, a `prediction` (`0` or `1`), and a `churn_label` (`Will Not Churn` or `Will Churn`).
+### Prediction response fields
 
-The response also includes `risk_classification`, `recommended_retention_action`, `suggested_actions`, and `decision_threshold` (currently `0.5`). A positive classification suggests a human review of customer experience and possible retention options. A negative classification suggests standard engagement, service quality, and periodic monitoring. These are decision-support suggestions only: a person must review them and confirm applicable marketing consent before outreach. Churn propensity does not predict a customer's response to a promotion.
+The API returns information including:
 
-### Model performance and metadata
+| Field | Description |
+|---|---|
+| `churn_probability` | Estimated churn score |
+| `prediction` | Binary prediction |
+| `churn_label` | Human-readable prediction label |
+| `decision_threshold` | Threshold used for classification |
+| `risk_classification` | Assigned risk category |
+| `recommended_retention_action` | Suggested retention action |
+| `suggested_actions` | Additional follow-up suggestions |
+| `marketing_notice` | Human-review and consent reminder |
 
-`GET /model-info` returns accuracy, precision, recall, F1, and ROC-AUC from the held-out test set, together with model version, sample count, threshold, evaluation timestamp, and a SHA-256 digest of the exact served model. `train.py` writes these metrics to `artifacts/model_metrics.json` beside the serialized pipeline. The API rejects metrics when the digest does not match the model artifact. Aggregate test metrics describe overall model performance and are separate from an individual customer's probability.
+Invalid request data is handled through FastAPI/Pydantic validation.
 
-The currently saved model was selected with `C=1.0` (five-fold mean cross-validation ROC-AUC `0.8420`) and evaluated on 1,409 held-out customers at threshold `0.5`:
+For complete request and response schemas, visit the [interactive API documentation](https://telco-churn-api-vwfk.onrender.com/docs).
 
-| Metric | Held-out test result |
-|---|---:|
-| Accuracy | 0.8119 |
-| Precision | 0.6269 |
-| Recall | 0.5891 |
-| F1 score | 0.6074 |
-| ROC-AUC | 0.8584 |
+## 9. Docker and Cloud Deployment
 
-These are aggregate model metrics, not the probability or result for any one customer. After retraining, restart the API process so it loads the newly saved model and corresponding metrics together. The hash check prevents the API from starting with metrics produced for a different model artifact.
+The application is containerised using Docker and deployed as a Render web service.
 
-### Docker
+### Containerisation
 
-Build and run the immutable local image tag with:
+The Dockerfile defines the application environment, installs the API dependencies, and copies the required application files into the image.
+
+The image includes:
+
+- `predict.py`
+- `src/`
+- `artifacts/`
+- `templates/`
+- `static/`
+
+The application runs under a non-root user inside the container.
+
+### Build the Docker image locally
 
 ```bash
 docker build -t telco-churn-api:1.2 .
+```
+
+### Run the container locally
+
+```bash
 docker run --rm -p 8000:8000 telco-churn-api:1.2
 ```
 
-The image runs as a non-root user and includes the API, dashboard, model pipeline, and matching metrics file. Both files under `artifacts/` must be available in the build context.
+Open:
 
-To publish version `1.2` to ECR and update an EC2 host, fill in the account, region, host, SSH key, and existing container name below. Review those deployment-specific values before running the commands. The EC2 steps replace the named container; they are documented here and have not been run.
+http://localhost:8000/
 
-```bash
-export AWS_REGION=<your-region>
-export AWS_ACCOUNT_ID=<your-account-id>
-export ECR_REPOSITORY=telco-churn-api
-export EC2_HOST=<ec2-user@your-ec2-host>
-export SSH_KEY=<path-to-ssh-private-key>
-export CONTAINER_NAME=telco-churn-api
+### Cloud deployment
 
-aws ecr describe-repositories --repository-names "$ECR_REPOSITORY" --region "$AWS_REGION" >/dev/null 2>&1 \
-  || aws ecr create-repository --repository-name "$ECR_REPOSITORY" --region "$AWS_REGION"
-aws ecr get-login-password --region "$AWS_REGION" \
-  | docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
-docker build -t telco-churn-api:1.2 .
-docker tag telco-churn-api:1.2 "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:1.2"
-docker push "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:1.2"
+| Setting | Value |
+|---|---|
+| Hosting platform | Render |
+| Service type | Web service |
+| Runtime | Docker |
+| Deployment branch | `main` |
+| Health check | `/ping` |
+| Public application | https://telco-churn-api-vwfk.onrender.com/ |
 
-ssh -i "$SSH_KEY" "$EC2_HOST" "aws ecr get-login-password --region '$AWS_REGION' | docker login --username AWS --password-stdin '$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com'"
-ssh -i "$SSH_KEY" "$EC2_HOST" "docker pull '$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:1.2'"
-ssh -i "$SSH_KEY" "$EC2_HOST" "docker stop '$CONTAINER_NAME' || true"
-ssh -i "$SSH_KEY" "$EC2_HOST" "docker rm '$CONTAINER_NAME' || true"
-ssh -i "$SSH_KEY" "$EC2_HOST" "docker run -d --name '$CONTAINER_NAME' --restart unless-stopped -p 8000:8000 '$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:1.2'"
+The repository is connected to Render. Pushing changes to the connected GitHub branch triggers an automatic deployment.
+
+### Deployment considerations
+
+- **Cold starts:** Free services can sleep after inactivity. The first request may take longer.
+- **Container image:** The Dockerfile defines the environment used to run the application.
+- **Model persistence:** The trained model is packaged into the image from the repository.
+- **Automatic deployment:** New commits pushed to the connected branch trigger a redeployment.
+- **Availability:** Free-tier hosting is suitable for demonstrations and learning, not guaranteed production availability.
+
+## 10. Project Structure
+
+```text
+Telco-Customer-Churn-Prediction/
+│
+├── artifacts/
+│   ├── churn_prediction_pipeline.joblib
+│   └── model_metrics.json
+│
+├── notebooks/
+│   ├── 01_data_exploration.ipynb
+│   └── 02_model_experimentation.ipynb
+│
+├── src/
+│   ├── config.py
+│   ├── data_ingestion.py
+│   ├── data_cleaning.py
+│   ├── validation.py
+│   ├── preprocessing.py
+│   ├── model_training.py
+│   ├── cross_validation.py
+│   ├── model_evaluation.py
+│   └── model_persistence.py
+│
+├── static/
+│   ├── app.js
+│   └── styles.css
+│
+├── templates/
+│   └── index.html
+│
+├── tests/
+│
+├── predict.py
+├── train.py
+├── Dockerfile
+├── requirements.txt
+├── requirements-api.txt
+├── pyproject.toml
+├── .dockerignore
+├── .gitignore
+└── README.md
 ```
 
-The local AWS identity needs ECR push permissions, and the EC2 instance role needs ECR pull permissions. Use the operating-system login and port mapping configured for the instance.
+## 11. Engineering Decisions
 
-## Notebooks and tests
+### Why Logistic Regression?
 
-The exploration notebook examines churn imbalance, categorical feature associations, numerical correlations, and churn rates by tenure group. The experimentation notebook records the base model work and the final training pipeline evaluation.
+Logistic Regression provides a useful baseline for binary classification. It is computationally efficient and offers a relatively interpretable starting point for understanding customer churn.
 
-Open the notebooks from the repository root with:
+### Why use a scikit-learn Pipeline?
 
-```bash
-jupyter lab
-```
+Combining preprocessing and the estimator in a single pipeline helps maintain consistency between training and inference.
 
-Run the automated data-cleaning, preprocessing, and data-splitting tests from the repository root with:
+It also helps prevent preprocessing leakage during cross-validation.
 
-```bash
-python -m pytest
-```
+### Why separate training and prediction?
+
+Training and serving have different responsibilities.
+
+`train.py` handles the model training workflow, while `predict.py` loads the persisted pipeline and serves predictions.
+
+This separation makes the application easier to maintain and deploy.
+
+### Why FastAPI?
+
+FastAPI provides request validation, automatic API documentation, and a convenient way to expose the trained model through HTTP endpoints.
+
+### Why Docker?
+
+Docker packages the application and its dependencies into a consistent runtime environment.
+
+This makes it easier to reproduce the application across development and deployment environments.
+
+### Why Render?
+
+Render provides a straightforward way to deploy a Docker-based web application and expose it through a public HTTPS URL.
+
+## 12. Limitations and Responsible Use
+
+This project is an educational demonstration, not a production-ready churn management system.
+
+Important limitations include:
+
+- **Dataset limitations:** The model uses a public sample dataset. Performance on a real telecom operator's customer base may differ.
+- **Class imbalance:** Accuracy does not fully describe performance on the minority churn class.
+- **Probability calibration:** Model scores should not automatically be interpreted as perfectly calibrated probabilities.
+- **Sensitive features:** The dataset includes demographic variables such as gender and senior-citizen status. Their use requires fairness and impact assessment.
+- **Human oversight:** Retention recommendations should be reviewed by a person before action.
+- **Security:** The public demonstration does not implement authentication or rate limiting.
+- **Monitoring:** Production use would require monitoring for data drift, model degradation, and changes in customer behaviour.
+- **Model compatibility:** The persisted Joblib artifact should be loaded using compatible dependency versions and only from trusted sources.
+
+## 13. Future Improvements
+
+- [ ] Add automated CI testing with GitHub Actions.
+- [ ] Compare Logistic Regression with Random Forest and gradient-boosting models.
+- [ ] Investigate decision-threshold optimisation using retention costs.
+- [ ] Evaluate probability calibration.
+- [ ] Add model explainability to show influential customer features.
+- [ ] Implement model and data drift monitoring.
+- [ ] Introduce authentication and rate limiting.
+- [ ] Improve deployment observability and automated health monitoring.
+
+## Author
+
+**Vincent Kiptoo**
+
+Gmail: vincentkiptoo2232@gmail.com
+
+---
+
+*This project represents practical learning in machine learning, software engineering, API development, containerisation, and cloud deployment.*
