@@ -499,20 +499,6 @@ Training and serving have different responsibilities.
 
 This separation makes the application easier to maintain and deploy.
 
-### Why FastAPI?
-
-FastAPI provides request validation, automatic API documentation, and a convenient way to expose the trained model through HTTP endpoints.
-
-### Why Docker?
-
-Docker packages the application and its dependencies into a consistent runtime environment.
-
-This makes it easier to reproduce the application across development and deployment environments.
-
-### Why Render?
-
-Render provides a straightforward way to deploy a Docker-based web application and expose it through a public HTTPS URL.
-
 ## 12. Limitations and Responsible Use
 
 This project is an educational demonstration, not a production-ready churn management system.
@@ -527,21 +513,6 @@ Important limitations include:
 - **Security:** The public demonstration does not implement authentication or rate limiting.
 - **Monitoring:** Production use would require monitoring for data drift, model degradation, and changes in customer behaviour.
 - **Model compatibility:** The persisted Joblib artifact should be loaded using compatible dependency versions and only from trusted sources.
-
-## 13. Future Improvements
-
-- [ ] Add automated CI testing with GitHub Actions.
-- [ ] Compare Logistic Regression with Random Forest and gradient-boosting models.
-- [ ] Investigate decision-threshold optimisation using retention costs.
-- [ ] Evaluate probability calibration.
-- [ ] Add model explainability to show influential customer features.
-- [ ] Implement model and data drift monitoring.
-- [ ] Introduce authentication and rate limiting.
-- [ ] Improve deployment observability and automated health monitoring.
-
-## Author
-
-**Vincent Kiptoo**
 
 Gmail: vincentkiptoo2232@gmail.com
 
