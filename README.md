@@ -215,16 +215,6 @@ The project separates model development from model serving.
 
 The trained machine learning pipeline is loaded by a FastAPI application, which exposes prediction endpoints and serves the web dashboard.
 
-```mermaid
-flowchart LR
-    A[User] --> B[Web Dashboard]
-    B --> C[FastAPI]
-    C --> D[Input Validation]
-    D --> E[Trained ML Pipeline]
-    E --> F[Prediction]
-    F --> G[Risk Classification]
-    G --> H[Dashboard Response]
-```
 
 ### Technology Stack
 
@@ -333,33 +323,6 @@ The FastAPI application exposes the following endpoints.
 
 The `/predict` endpoint accepts customer information as JSON.
 
-Example:
-
-```bash
-curl -X POST https://telco-churn-api-vwfk.onrender.com/predict \
-  -H "Content-Type: application/json" \
-  -d '{
-    "gender": "Female",
-    "seniorcitizen": 0,
-    "partner": "Yes",
-    "dependents": "No",
-    "tenure": 12,
-    "phoneservice": "Yes",
-    "multiplelines": "No",
-    "internetservice": "DSL",
-    "onlinesecurity": "Yes",
-    "onlinebackup": "No",
-    "deviceprotection": "No",
-    "techsupport": "No",
-    "streamingtv": "No",
-    "streamingmovies": "No",
-    "contract": "Month-to-month",
-    "paperlessbilling": "Yes",
-    "paymentmethod": "Electronic check",
-    "monthlycharges": 55.5,
-    "totalcharges": 666.0
-  }'
-```
 
 ### Prediction response fields
 
@@ -509,7 +472,6 @@ Important limitations include:
 - **Class imbalance:** Accuracy does not fully describe performance on the minority churn class.
 - **Probability calibration:** Model scores should not automatically be interpreted as perfectly calibrated probabilities.
 - **Sensitive features:** The dataset includes demographic variables such as gender and senior-citizen status. Their use requires fairness and impact assessment.
-- **Human oversight:** Retention recommendations should be reviewed by a person before action.
 - **Security:** The public demonstration does not implement authentication or rate limiting.
 - **Monitoring:** Production use would require monitoring for data drift, model degradation, and changes in customer behaviour.
 - **Model compatibility:** The persisted Joblib artifact should be loaded using compatible dependency versions and only from trusted sources.
